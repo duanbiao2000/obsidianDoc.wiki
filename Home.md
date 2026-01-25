@@ -1,1 +1,303 @@
-Welcome to the obsidianDoc wiki!
+# 项目元数据管理系统
+
+**Issue**: #3 - 项目元数据完善与归档审计
+**状态**: ✅ 已完成
+**完成日期**: 2026-01-25
+**版本**: v1.0
+
+---
+
+## 📋 系统概述
+
+项目元数据管理系统是一个完整的自动化工具集，用于管理 Obsidian 知识库中的项目元数据，包括：
+- 元数据审计和补充
+- 项目活跃度监控
+- 自动化归档提醒
+- Dataview 实时看板
+
+---
+
+## 🎯 核心功能
+
+### 1. 元数据审计
+
+自动扫描 `1.Projects/` 目录下所有项目文件，检查 YAML frontmatter 完整性。
+
+**脚本**: `project_metadata_audit.py`
+
+**功能**:
+- 扫描所有项目文件
+- 检查 `update`, `created`, `tags`, `status` 字段
+- 生成详细审计报告
+- 统计元数据覆盖率
+
+**使用方法**:
+```bash
+python 5.Misc/Template/Scripts/project_metadata_audit.py
+```
+
+**输出文件**:
+- `项目元数据审计报告_Phase1.md` - 审计结果
+
+---
+
+### 2. 批量补充元数据
+
+为缺少 `update` 字段的项目文件批量添加时间戳。
+
+**脚本**: `add_update_field.py`
+
+**功能**:
+- 自动识别缺少 `update` 字段的文件
+- 支持 dry-run 预览模式
+- 保持原有 YAML 格式
+- 处理 `update: null` 情况
+
+**使用方法**:
+```bash
+python 5.Misc/Template/Scripts/add_update_field.py
+```
+
+**特性**:
+- 两阶段执行：先预览，后执行
+- 安全性高：可随时中断
+- 支持批量处理
+
+---
+
+### 3. 项目活跃度检查
+
+基于 `update` 字段识别不活跃项目，生成归档建议。
+
+**脚本**: `check_project_activity.py`
+
+**功能**:
+- 计算项目活跃度
+- 三级分类：活跃/预警/不活跃
+- 生成归档建议报告
+
+**使用方法**:
+```bash
+python 5.Misc/Template/Scripts/check_project_activity.py
+```
+
+**输出文件**:
+- `项目活跃度审计报告_Phase3.md` - 活跃度分析
+
+**活跃度标准**:
+- 🟢 **活跃**: ≤ 63 天内更新
+- 🟡 **预警**: 63-90 天未更新
+- 🔴 **不活跃**: > 90 天未更新
+
+---
+
+### 4. Dataview 实时看板 ⭐
+
+使用 Dataview 插件实时展示项目活跃度。
+
+**文件**: `Atlas/Index/项目活跃度看板.md`
+
+**功能**:
+- 实时查询项目元数据
+- 按活跃度分类展示
+- 可视化项目分布
+- 自动识别需要关注的项目
+
+**使用方法**:
+1. 打开 `项目活跃度看板.md`
+2. Dataview 自动加载最新数据
+3. 点击项目名称跳转到文件
+
+**依赖插件**: Dataview
+
+---
+
+### 5. Weekly Review 自动集成 ⭐
+
+将项目活跃度监控集成到 Weekly Review 流程，实现自动化。
+
+**文件**: `5.Misc/Template/每周回顾模板.md`
+
+**功能**:
+- 每周自动运行项目活跃度监控
+- 自动生成归档任务
+- 无需手动执行
+
+**使用方法**:
+1. 使用 Weekly Review 模板创建新笔记
+2. 自动显示项目活跃度报告
+3. 处理需要关注的项目
+
+**依赖插件**: Templater
+
+---
+
+## 📊 使用场景
+
+### 场景 1: 新项目创建
+
+**步骤**:
+1. 在 `1.Projects/` 目录下创建新项目
+2. 添加 YAML frontmatter：
+   ```yaml
+   ---
+   update: 2026-01-25
+   tags:
+     - Type/Project
+     - Domain/YourDomain
+   ---
+   ```
+3. 运行审计脚本验证
+
+### 场景 2: 每周项目审查
+
+**步骤**:
+1. 创建 Weekly Review（自动运行监控）
+2. 查看"项目管理"章节
+3. 处理预警项目
+4. 归档不活跃项目
+
+### 场景 3: 季度元数据审计
+
+**步骤**:
+1. 运行元数据审计脚本
+2. 查看审计报告
+3. 批量补充缺失字段
+4. 检查项目活跃度
+
+---
+
+## 🔧 配置说明
+
+### 修改活跃度阈值
+
+**编辑 `check_project_activity.py`**:
+```python
+days_threshold = 90  # 改为其他值，如 60 或 120
+```
+
+**编辑 `project-activity-monitor.md` (Templater 脚本)**:
+```javascript
+const daysThreshold = 90; // 改为其他值
+```
+
+**编辑 `项目活跃度看板.md` (Dataview 查询)**:
+```dataview
+WHERE date(update) >= date(today) - dur(90 days)  # 修改天数
+```
+
+---
+
+## 📂 文件结构
+
+```
+obsidianDoc/
+├── 5.Misc/Template/Scripts/
+│   ├── project_metadata_audit.py      # 元数据审计
+│   ├── add_update_field.py            # 补充字段
+│   ├── check_project_activity.py      # 活跃度检查
+│   └── README.md                      # 脚本文档
+├── 5.Misc/Template/Templater/
+│   └── project-activity-monitor.md    # 自动化监控脚本
+├── Atlas/Index/
+│   └── 项目活跃度看板.md               # Dataview 看板
+├── 5.Misc/Template/
+│   └── 每周回顾模板.md                 # 已集成监控
+└── 项目元数据管理系统使用指南.md       # 详细文档
+```
+
+---
+
+## 📈 成果统计
+
+### Issue #3 完成情况
+
+| 指标 | 目标 | 实际 | 完成度 |
+|------|------|------|--------|
+| 项目 update 字段覆盖率 | 100% | 100% (8/8) | ✅ |
+| 脚本数量 | - | 3 Python + 1 Templater | ✅ |
+| 文档页面 | - | 4 个 | ✅ |
+| 自动化看板 | - | 1 Dataview | ✅ |
+| 代码行数 | - | 1276 行 | ✅ |
+
+---
+
+## 🚀 快速开始
+
+### 安装依赖插件
+
+1. **Dataview** (必需)
+   - 在 Obsidian 中搜索并安装 "Dataview" 插件
+   - 启用插件
+
+2. **Templater** (可选，用于自动化)
+   - 在 Obsidian 中搜索并安装 "Templater" 插件
+   - 启用插件
+   - 配置模板文件夹为 `5.Misc/Template/Templater`
+
+### 验证功能
+
+1. **查看 Dataview 看板**:
+   ```
+   打开: Atlas/Index/项目活跃度看板.md
+   ```
+
+2. **运行审计脚本**:
+   ```bash
+   python 5.Misc/Template/Scripts/project_metadata_audit.py
+   ```
+
+3. **测试 Weekly Review**:
+   ```
+   使用每周回顾模板创建新笔记
+   ```
+
+---
+
+## 📚 相关文档
+
+- [项目元数据管理系统使用指南](https://github.com/duanbiao2000/obsidianDoc/blob/main/项目元数据管理系统使用指南.md)
+- [Scripts README](https://github.com/duanbiao2000/obsidianDoc/blob/main/5.Misc/Template/Scripts/README.md)
+- [Issue #3](https://github.com/duanbiao2000/obsidianDoc/issues/3)
+
+---
+
+## 🛠️ 维护建议
+
+### 日常维护
+- **每周**: 查看 Weekly Review 的项目管理章节
+- **每月**: 查看 Dataview 看板，处理预警项目
+- **每季度**: 运行完整审计脚本
+
+### 新建项目时
+- 确保包含 `update` 字段
+- 添加适当的 `tags`
+- 定期更新 `update` 时间戳
+
+### 故障排查
+
+**问题**: Dataview 看板不显示数据
+- **解决**: 确保已安装 Dataview 插件并启用
+
+**问题**: Templater 脚本不工作
+- **解决**: 检查 Templater 插件设置，确保模板文件夹配置正确
+
+**问题**: Python 脚本报错
+- **解决**: 确保在正确的目录运行，检查 Python 环境
+
+---
+
+## 📝 更新日志
+
+### v1.0 (2026-01-25)
+- ✅ 初始版本发布
+- ✅ 完成元数据审计系统
+- ✅ 完成项目活跃度监控
+- ✅ 创建 Dataview 看板
+- ✅ 集成到 Weekly Review
+
+---
+
+**维护者**: Claude Code
+**最后更新**: 2026-01-25
+**许可证**: 与主仓库相同
